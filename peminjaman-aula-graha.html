@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Peminjaman Aula Graha</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --navy:#1e3a5f; --navy-dark:#142a46; --navy-soft:#e9eff6;
+        --bg:#f3f5f8; --surface:#ffffff; --surface-2:#edf1f6;
+        --text:#1b2735; --muted:#5a6b7e; --border:#d3dce6;
+        --green:#177245; --green-bg:#dcf2e5; --green-dot:#1f9d5c;
+        --red:#b3261e; --red-bg:#fbe4e2; --red-dot:#d43a31;
+        --amber:#7c5200; --amber-bg:#fcefc7; --amber-dot:#e0a400;
+        --err-bg:#fdecea; --err-text:#8f1d17; --err-border:#efb3ac;
+        --ok-bg:#e4f5ec; --ok-text:#0c5a31; --ok-border:#a5dabd;
+        --shadow:0 1px 3px rgba(20,42,70,.08), 0 4px 14px rgba(20,42,70,.05);
+        color-scheme:light dark;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0d1621; --surface:#16222f; --surface-2:#1c2b3c;
+          --text:#e9eff5; --muted:#9db0c3; --border:#2b3f55;
+          --navy-soft:#1d3049;
+          --green:#63d69b; --green-bg:#123626;
+          --red:#ff9d94; --red-bg:#3d1b17;
+          --amber:#f2c14e; --amber-bg:#3a2d0c;
+          --err-bg:#3d1b17; --err-text:#ffb3ab; --err-border:#6e2f28;
+          --ok-bg:#123626; --ok-text:#7fe0ac; --ok-border:#1f5c3d;
+          --shadow:0 1px 3px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
+        }
+      }
+      *{ box-sizing:border-box; }
+      [hidden]{ display:none !important; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0; background:var(--bg); color:var(--text);
+        font-family:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size:15.5px; line-height:1.55;
+      }
+      button, input, select, textarea{ font:inherit; color:inherit; }
+      button, select, input:not([type="checkbox"]), textarea{ min-height:2.75rem; }
+      a{ color:var(--navy); }
+      @media (prefers-color-scheme: dark){ a{ color:#8fb8e8; } }
+
+      /* ---------- Header ---------- */
+      header.topbar{
+        background:var(--navy); color:#fff;
+        padding:14px 16px;
+      }
+      .topbar-inner{ max-width:1060px; margin:0 auto; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+      .brand{ flex:1 1 auto; min-width:220px; }
+      .brand h1{ margin:0; font-size:20px; font-weight:800; letter-spacing:.2px; line-height:1.25; }
+      .brand p{ margin:2px 0 0; font-size:13px; color:#bcd0e6; }
+      .userbox{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+      .userbox .who{ text-align:right; }
+      .userbox .who .nm{ font-weight:700; font-size:14.5px; line-height:1.2; }
+      .userbox .who .rl{ font-size:12px; color:#bcd0e6; }
+
+      /* ---------- Nav ---------- */
+      nav.mainnav{ background:var(--navy-dark); position:sticky; top:0; z-index:20; }
+      .mainnav-inner{ max-width:1060px; margin:0 auto; padding:0 8px; display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; }
+      .mainnav-inner::-webkit-scrollbar{ display:none; }
+      .mainnav button{
+        background:transparent; border:0; color:#c9d9ec; cursor:pointer;
+        padding:10px 14px; font-weight:600; font-size:14.5px; white-space:nowrap;
+        border-bottom:3px solid transparent; min-height:2.9rem;
+      }
+      .mainnav button:hover{ color:#fff; }
+      .mainnav button.active{ color:#fff; border-bottom-color:#f2b33d; }
+
+      main{ max-width:1060px; margin:0 auto; padding:20px 16px 8px; }
+      .view{ display:none; }
+      .view.active{ display:block; }
+      h2.page-title{ margin:0 0 4px; font-size:21px; font-weight:800; color:var(--text); }
+      .page-sub{ margin:0 0 18px; color:var(--muted); font-size:14px; }
+
+      .card{
+        background:var(--surface); border:1px solid var(--border); border-radius:10px;
+        box-shadow:var(--shadow); padding:18px; margin-bottom:16px;
+      }
+      .card h3{ margin:0 0 12px; font-size:16.5px; font-weight:700; }
+
+      /* ---------- Forms ---------- */
+      .field{ margin-bottom:13px; }
+      .field label{ display:block; font-weight:600; font-size:13.5px; margin-bottom:5px; }
+      .field .hint{ font-weight:400; color:var(--muted); font-size:12.5px; }
+      input[type="text"], input[type="email"], input[type="password"], input[type="tel"],
+      input[type="number"], input[type="date"], input[type="time"], input[type="month"],
+      select, textarea{
+        width:100%; padding:9px 11px; border:1.5px solid var(--border); border-radius:8px;
+        background:var(--surface); color:var(--text);
+      }
+      textarea{ min-height:84px; resize:vertical; }
+      input:focus, select:focus, textarea:focus{ outline:2px solid var(--navy); outline-offset:1px; border-color:var(--navy); }
+      /* Sembunyikan placeholder bawaan peramban ("--.--" pada kolom jam dan
+         "--------- ----" pada filter bulan) selama kolom masih kosong dan
+         tidak sedang disentuh: teks segmen jam/bulan dibuat transparan,
+         ikon pemilih tetap tampil. Saat kolom disentuh, segmen tampil lagi
+         agar pengguna bisa mengisi. */
+      input[type="time"].is-empty:not(:focus),
+      input[type="month"].is-empty:not(:focus){ color:transparent; }
+      input[type="time"].is-empty:not(:focus)::-webkit-datetime-edit,
+      input[type="month"].is-empty:not(:focus)::-webkit-datetime-edit{ color:transparent; }
+      #footerNote{ user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+      .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:0 14px; }
+      @media (max-width:640px){ .grid2, .grid3{ grid-template-columns:1fr; } }
+      .checkline{ display:flex; align-items:center; gap:9px; min-height:2.75rem; cursor:pointer; font-weight:600; font-size:14px; }
+      .checkline input{ width:19px; height:19px; accent-color:var(--navy); }
+
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:7px;
+        border:0; border-radius:8px; cursor:pointer; font-weight:700; font-size:14.5px;
+        padding:10px 18px; min-height:2.75rem; text-decoration:none;
+      }
+      .btn-primary{ background:var(--navy); color:#fff; }
+      .btn-primary:hover{ background:var(--navy-dark); }
+      .btn-gold{ background:#f2b33d; color:#3a2a05; }
+      .btn-gold:hover{ background:#e5a723; }
+      .btn-outline{ background:transparent; border:1.5px solid var(--navy); color:var(--navy); }
+      @media (prefers-color-scheme: dark){ .btn-outline{ border-color:#8fb8e8; color:#8fb8e8; } }
+      .btn-ghost{ background:var(--surface-2); color:var(--text); border:1px solid var(--border); }
+      .btn-danger{ background:var(--red); color:#fff; }
+      .btn-green{ background:#177245; color:#fff; }
+      .btn-sm{ padding:7px 13px; min-height:2.4rem; font-size:13.5px; }
+      .btn-block{ width:100%; }
+      .btn:disabled{ opacity:.55; cursor:not-allowed; }
+
+      .msg{ display:none; border-radius:8px; padding:11px 14px; font-size:14px; margin:0 0 14px; border:1px solid; }
+      .msg.show{ display:block; }
+      .msg.err{ background:var(--err-bg); color:var(--err-text); border-color:var(--err-border); }
+      .msg.ok{ background:var(--ok-bg); color:var(--ok-text); border-color:var(--ok-border); }
+
+      /* ---------- Auth ---------- */
+      .auth-wrap{ max-width:520px; margin:6px auto 0; }
+      .auth-tabs{ display:flex; gap:8px; margin-bottom:16px; }
+      .auth-tabs button{
+        flex:1; border:1.5px solid var(--border); background:var(--surface); color:var(--muted);
+        border-radius:8px; font-weight:700; cursor:pointer; padding:10px; min-height:2.9rem;
+      }
+      .auth-tabs button.active{ background:var(--navy); border-color:var(--navy); color:#fff; }
+      .demo-panel{ display:none; border:1.5px dashed var(--border); border-radius:8px; padding:13px 14px; margin-top:14px; background:var(--surface-2); }
+      .demo-panel.show{ display:block; }
+      .demo-panel p{ margin:0 0 9px; font-size:13.5px; }
+      .demo-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:7px 0; border-top:1px solid var(--border); }
+      .demo-row:first-of-type{ border-top:0; }
+      .demo-row code{ font-family:ui-monospace, Menlo, Consolas, monospace; font-size:13px; background:var(--surface); border:1px solid var(--border); padding:2px 7px; border-radius:6px; }
+      .demo-row .grow{ flex:1 1 auto; }
+
+      /* ---------- Badges ---------- */
+      .badge{ display:inline-block; padding:2.5px 10px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.2px; white-space:nowrap; }
+      .badge-menunggu{ background:var(--amber-bg); color:var(--amber); }
+      .badge-disetujui{ background:var(--green-bg); color:var(--green); }
+      .badge-ditolak{ background:var(--red-bg); color:var(--red); }
+      .badge-terpakai{ background:var(--red-bg); color:var(--red); }
+      .badge-role{ background:rgba(255,255,255,.16); color:#dce9f7; border:1px solid rgba(255,255,255,.35); }
+
+      /* ---------- Calendar ---------- */
+      .cal-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+      .cal-head .month-name{ font-size:17px; font-weight:800; text-align:center; flex:1; }
+      .cal-nav{ width:44px; height:44px; border-radius:8px; border:1.5px solid var(--border); background:var(--surface); cursor:pointer; font-size:19px; font-weight:700; color:var(--text); }
+      .cal-nav:hover{ background:var(--surface-2); }
+      .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+      .cal-dow{ text-align:center; font-size:12px; font-weight:700; color:var(--muted); padding:4px 0; text-transform:uppercase; letter-spacing:.4px; }
+      .cal-day{
+        border:1.5px solid var(--border); border-radius:8px; background:var(--surface);
+        min-height:64px; padding:6px 7px; cursor:pointer; text-align:left; width:100%;
+        display:flex; flex-direction:column; gap:3px;
+      }
+      .cal-day:hover{ border-color:var(--navy); }
+      .cal-day.empty{ border:0; background:transparent; cursor:default; min-height:0; }
+      .cal-day .dnum{ font-weight:700; font-size:14.5px; }
+      .cal-day .dstat{ font-size:10.5px; font-weight:700; display:flex; align-items:center; gap:4px; line-height:1.2; }
+      .cal-day .dot{ width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
+      .dot-tersedia{ background:var(--green-dot); }
+      .dot-terpakai{ background:var(--red-dot); }
+      .dot-menunggu{ background:var(--amber-dot); }
+      .cal-day.is-terpakai{ background:var(--red-bg); border-color:transparent; }
+      .cal-day.is-menunggu{ background:var(--amber-bg); border-color:transparent; }
+      .cal-day.past{ opacity:.45; }
+      .cal-day.selected{ border-color:var(--navy); box-shadow:0 0 0 2px var(--navy) inset; }
+      .cal-day.today .dnum{ color:var(--navy); text-decoration:underline; text-underline-offset:3px; }
+      @media (prefers-color-scheme: dark){ .cal-day.today .dnum{ color:#8fb8e8; } }
+      @media (max-width:640px){
+        .cal-day{ min-height:52px; padding:4px 5px; }
+        .cal-day .dstat span.lbl{ display:none; }
+        .cal-day .dnum{ font-size:13.5px; }
+      }
+      .legend{ display:flex; gap:16px; flex-wrap:wrap; margin-top:13px; font-size:13px; color:var(--muted); }
+      .legend .li{ display:flex; align-items:center; gap:6px; }
+
+      /* ---------- List items ---------- */
+      .item{
+        border:1px solid var(--border); border-radius:10px; padding:14px 15px; margin-bottom:11px;
+        background:var(--surface); display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;
+      }
+      .item .grow{ flex:1 1 240px; min-width:0; }
+      .item h4{ margin:0 0 3px; font-size:15.5px; font-weight:700; }
+      .item .meta{ font-size:13.5px; color:var(--muted); margin:1px 0; }
+      .item .meta b{ color:var(--text); font-weight:600; }
+      .item .side{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+      @media (max-width:520px){ .item .side{ flex-direction:row; align-items:center; width:100%; justify-content:space-between; } }
+      .empty-note{ text-align:center; color:var(--muted); padding:22px 10px; font-size:14.5px; }
+      .catatan-box{ background:var(--amber-bg); color:var(--amber); border-radius:8px; padding:10px 13px; font-size:14px; margin-top:10px; }
+      @media (prefers-color-scheme: dark){ .catatan-box{ color:var(--amber); } }
+
+      /* ---------- Detail ---------- */
+      dl.detail{ display:grid; grid-template-columns:170px 1fr; gap:8px 16px; margin:0; }
+      dl.detail dt{ color:var(--muted); font-size:13.5px; font-weight:600; }
+      dl.detail dd{ margin:0; font-weight:600; font-size:14.5px; overflow-wrap:anywhere; }
+      @media (max-width:560px){ dl.detail{ grid-template-columns:1fr; gap:1px 0; } dl.detail dd{ margin-bottom:9px; } }
+      .action-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+
+      /* ---------- Stats / rekap ---------- */
+      .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+      @media (max-width:760px){ .stats{ grid-template-columns:repeat(2,1fr); } }
+      .stat{ background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 15px; box-shadow:var(--shadow); }
+      .stat .num{ font-size:26px; font-weight:800; line-height:1.1; }
+      .stat .lbl{ font-size:13px; color:var(--muted); font-weight:600; }
+      .stat.s-menunggu .num{ color:var(--amber); }
+      .stat.s-disetujui .num{ color:var(--green); }
+      .stat.s-ditolak .num{ color:var(--red); }
+
+      table.rekap{ width:100%; border-collapse:collapse; font-size:14px; }
+      table.rekap th{ text-align:left; padding:9px 10px; border-bottom:2px solid var(--border); font-size:12.5px; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); }
+      table.rekap td{ padding:10px; border-bottom:1px solid var(--border); vertical-align:top; }
+      table.rekap tr:last-child td{ border-bottom:0; }
+      @media (max-width:680px){
+        table.rekap thead{ display:none; }
+        table.rekap, table.rekap tbody, table.rekap tr, table.rekap td{ display:block; width:100%; }
+        table.rekap tr{ border:1px solid var(--border); border-radius:10px; margin-bottom:11px; padding:8px 6px; background:var(--surface); }
+        table.rekap td{ border:0; padding:4px 10px; display:flex; gap:10px; }
+        table.rekap td::before{ content:attr(data-label); font-weight:700; color:var(--muted); font-size:12.5px; min-width:86px; text-transform:uppercase; letter-spacing:.3px; padding-top:2px; }
+      }
+
+      .toolbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px; }
+      .toolbar .field{ margin-bottom:0; flex:0 1 240px; }
+
+      footer{ max-width:1060px; margin:0 auto; padding:14px 16px 30px; }
+      footer p{ margin:0; font-size:12.5px; color:var(--muted); text-align:center; border-top:1px solid var(--border); padding-top:14px; }
+      .backlink{ display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:14px; margin-bottom:14px; min-height:2.4rem; padding:4px 2px; background:none; border:0; cursor:pointer; color:var(--navy); }
+      @media (prefers-color-scheme: dark){ .backlink{ color:#8fb8e8; } }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <h1>Aula Graha · Universitas Sapta Mandiri</h1>
+          <p>Sistem Informasi Peminjaman Aula Graha</p>
+        </div>
+        <div class="userbox" id="userBox" hidden>
+          <div class="who">
+            <div class="nm" id="userName"></div>
+            <div class="rl" id="userRole"></div>
+          </div>
+          <span class="badge badge-role" id="userRoleBadge"></span>
+          <button class="btn btn-gold btn-sm" id="btnLogout" type="button">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="mainnav" id="mainNav" hidden>
+      <div class="mainnav-inner" id="mainNavInner"></div>
+    </nav>
+
+    <main>
+      <!-- ============ AUTH ============ -->
+      <section class="view" id="view-auth">
+        <div class="auth-wrap">
+          <h2 class="page-title">Selamat datang</h2>
+          <p class="page-sub">Masuk untuk mengajukan peminjaman Aula Graha, atau daftar akun mahasiswa baru.</p>
+          <div class="msg" id="authMsg"></div>
+          <div class="auth-tabs" role="tablist">
+            <button type="button" id="tabLogin" class="active">Masuk</button>
+            <button type="button" id="tabRegister">Daftar Akun</button>
+          </div>
+
+          <div class="card" id="panelLogin">
+            <h3>Masuk ke akun Anda</h3>
+            <form id="formLogin" novalidate>
+              <div class="field">
+                <label for="loginId">Email atau NIM</label>
+                <input type="text" id="loginId" autocomplete="username" placeholder="mis. nama@email.com atau 240111175" />
+              </div>
+              <div class="field">
+                <label for="loginPass">Kata sandi</label>
+                <input type="password" id="loginPass" autocomplete="current-password" placeholder="Kata sandi Anda" />
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">Masuk</button>
+            </form>
+            <div class="demo-panel" id="demoPanel">
+              <p><b>Akun demo:</b> gunakan untuk mencoba aplikasi tanpa mendaftar.</p>
+              <div class="demo-row">
+                <span class="grow"><b>Mahasiswa</b><br /><code>mahasiswa@demo</code> · <code>demo123</code></span>
+                <button class="btn btn-outline btn-sm" type="button" id="btnDemoMhs">Pakai akun ini</button>
+              </div>
+              <div class="demo-row">
+                <span class="grow"><b>Admin</b><br /><code>admin@demo</code> · <code>demo123</code></span>
+                <button class="btn btn-outline btn-sm" type="button" id="btnDemoAdmin">Pakai akun ini</button>
+              </div>
+              <button class="btn btn-ghost btn-sm" type="button" id="btnTutupDemo" style="margin-top:10px">Tutup panel demo</button>
+            </div>
+          </div>
+
+          <div class="card" id="panelRegister" hidden>
+            <h3>Registrasi akun mahasiswa</h3>
+            <form id="formRegister" novalidate>
+              <div class="field">
+                <label for="regNama">Nama lengkap</label>
+                <input type="text" id="regNama" autocomplete="name" placeholder="Nama lengkap Anda" />
+              </div>
+              <div class="grid2">
+                <div class="field">
+                  <label for="regNim">NIM</label>
+                  <input type="text" id="regNim" inputmode="numeric" placeholder="mis. 240111175" />
+                </div>
+                <div class="field">
+                  <label for="regProdi">Program studi</label>
+                  <input type="text" id="regProdi" placeholder="mis. Ilmu Komputer" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="regWa">Nomor WhatsApp</label>
+                <input type="tel" id="regWa" autocomplete="tel" placeholder="mis. 081234567890" />
+              </div>
+              <div class="field">
+                <label for="regEmail">Email</label>
+                <input type="email" id="regEmail" autocomplete="email" placeholder="mis. nama@email.com" />
+              </div>
+              <div class="field">
+                <label for="regPass">Kata sandi <span class="hint">(minimal 8 karakter)</span></label>
+                <input type="password" id="regPass" autocomplete="new-password" placeholder="Buat kata sandi" />
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">Daftar Sekarang</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ KALENDER ============ -->
+      <section class="view" id="view-kalender">
+        <h2 class="page-title">Kalender Jadwal Aula Graha</h2>
+        <p class="page-sub">Lihat ketersediaan aula setiap tanggal. Klik tanggal untuk melihat jadwal pada hari itu.</p>
+        <div class="card">
+          <div class="cal-head">
+            <button class="cal-nav" type="button" id="calPrev" aria-label="Bulan sebelumnya">‹</button>
+            <div class="month-name" id="calMonthName"></div>
+            <button class="cal-nav" type="button" id="calNext" aria-label="Bulan berikutnya">›</button>
+          </div>
+          <div class="cal-grid" id="calDow"></div>
+          <div class="cal-grid" id="calGrid" style="margin-top:6px"></div>
+          <div class="legend">
+            <span class="li"><span class="dot dot-tersedia"></span> Tersedia</span>
+            <span class="li"><span class="dot dot-terpakai"></span> Terpakai</span>
+            <span class="li"><span class="dot dot-menunggu"></span> Menunggu persetujuan</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3 id="dayTitle">Jadwal pada tanggal dipilih</h3>
+          <div id="dayList"></div>
+          <div id="dayAction"></div>
+        </div>
+      </section>
+
+      <!-- ============ AJUKAN (MAHASISWA) ============ -->
+      <section class="view" id="view-ajukan">
+        <h2 class="page-title">Ajukan Peminjaman Aula</h2>
+        <p class="page-sub">Isi formulir pengajuan. Pengajuan yang bentrok dengan jadwal yang sudah terpakai akan ditolak otomatis oleh sistem.</p>
+        <div class="card">
+          <div class="msg" id="ajukanMsg"></div>
+          <form id="formAjukan" novalidate>
+            <div class="field">
+              <label for="ajKegiatan">Nama kegiatan</label>
+              <input type="text" id="ajKegiatan" placeholder="mis. Seminar Nasional Teknologi" />
+            </div>
+            <div class="grid3">
+              <div class="field">
+                <label for="ajTanggal">Tanggal peminjaman</label>
+                <input type="date" id="ajTanggal" />
+              </div>
+              <div class="field">
+                <label for="ajMulai">Jam mulai</label>
+                <input type="time" id="ajMulai" class="is-empty" />
+              </div>
+              <div class="field">
+                <label for="ajSelesai">Jam selesai</label>
+                <input type="time" id="ajSelesai" class="is-empty" />
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label for="ajPeserta">Jumlah peserta <span class="hint">(orang)</span></label>
+                <input type="number" id="ajPeserta" min="1" placeholder="mis. 100" />
+              </div>
+              <div class="field">
+                <label for="ajWa">Nomor WhatsApp penanggung jawab</label>
+                <input type="tel" id="ajWa" placeholder="mis. 081234567890" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="ajPj">Penanggung jawab</label>
+              <input type="text" id="ajPj" placeholder="Nama penanggung jawab kegiatan" />
+            </div>
+            <div class="field">
+              <label for="ajKeperluan">Keperluan</label>
+              <textarea id="ajKeperluan" placeholder="Jelaskan keperluan peminjaman aula secara singkat"></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Kirim Pengajuan</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ RIWAYAT (MAHASISWA) ============ -->
+      <section class="view" id="view-riwayat">
+        <h2 class="page-title">Riwayat &amp; Status Pengajuan Saya</h2>
+        <p class="page-sub">Semua pengajuan peminjaman yang pernah Anda kirim beserta status terkininya.</p>
+        <div class="msg" id="riwayatMsg"></div>
+        <div id="riwayatList"></div>
+      </section>
+
+      <!-- ============ DETAIL PENGAJUAN ============ -->
+      <section class="view" id="view-detail">
+        <button class="backlink" type="button" id="btnBackDetail">‹ Kembali</button>
+        <h2 class="page-title">Detail Pengajuan</h2>
+        <p class="page-sub" id="detailSub"></p>
+        <div class="msg" id="detailMsg"></div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+            <h3 id="detailKegiatan" style="margin:0"></h3>
+            <span class="badge" id="detailBadge"></span>
+          </div>
+          <dl class="detail" id="detailBody"></dl>
+          <div id="detailCatatan"></div>
+        </div>
+        <div class="card" id="adminActionCard" hidden>
+          <h3>Tindakan Admin</h3>
+          <div class="field">
+            <label for="adminCatatan">Catatan admin <span class="hint">(wajib diisi bila menolak permohonan)</span></label>
+            <textarea id="adminCatatan" placeholder="Tulis catatan untuk peminjam, mis. alasan penolakan atau informasi tambahan"></textarea>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-green" type="button" id="btnApprove">Setujui Permohonan</button>
+            <button class="btn btn-danger" type="button" id="btnReject">Tolak Permohonan</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ADMIN: PERMOHONAN ============ -->
+      <section class="view" id="view-permohonan">
+        <h2 class="page-title">Daftar Permohonan Peminjaman</h2>
+        <p class="page-sub">Semua permohonan dari mahasiswa. Buka detail untuk menyetujui atau menolak.</p>
+        <div class="toolbar">
+          <div class="field">
+            <label for="filterStatus">Filter berdasarkan status</label>
+            <select id="filterStatus">
+              <option value="">Semua status</option>
+              <option value="Menunggu">Menunggu</option>
+              <option value="Disetujui">Disetujui</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+          </div>
+        </div>
+        <div id="permohonanList"></div>
+      </section>
+
+      <!-- ============ ADMIN: KELOLA JADWAL ============ -->
+      <section class="view" id="view-jadwal">
+        <h2 class="page-title">Kelola Jadwal Aula</h2>
+        <p class="page-sub">Tambah jadwal penggunaan aula oleh fakultas/universitas atau blokir tanggal tertentu. Jadwal di sini berstatus <b>Terpakai</b>.</p>
+        <div class="card">
+          <h3>Tambah Jadwal / Blokir Tanggal</h3>
+          <div class="msg" id="jadwalMsg"></div>
+          <form id="formJadwal" novalidate>
+            <div class="field">
+              <label for="jdKegiatan">Nama kegiatan</label>
+              <input type="text" id="jdKegiatan" placeholder="mis. Wisuda, Rapat Senat, atau Pemeliharaan Aula" />
+            </div>
+            <div class="grid3">
+              <div class="field">
+                <label for="jdTanggal">Tanggal</label>
+                <input type="date" id="jdTanggal" />
+              </div>
+              <div class="field">
+                <label for="jdMulai">Jam mulai</label>
+                <input type="time" id="jdMulai" class="is-empty" />
+              </div>
+              <div class="field">
+                <label for="jdSelesai">Jam selesai</label>
+                <input type="time" id="jdSelesai" class="is-empty" />
+              </div>
+            </div>
+            <label class="checkline">
+              <input type="checkbox" id="jdBlokir" />
+              Blokir satu hari penuh (00.00–23.59)
+            </label>
+            <button class="btn btn-primary" type="submit" style="margin-top:8px">Simpan Jadwal</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Jadwal Terpakai yang Dikelola Admin</h3>
+          <div id="jadwalList"></div>
+        </div>
+      </section>
+
+      <!-- ============ ADMIN: REKAP ============ -->
+      <section class="view" id="view-rekap">
+        <h2 class="page-title">Rekap Data Peminjaman</h2>
+        <p class="page-sub">Rekap seluruh peminjaman Aula Graha berdasarkan pengajuan mahasiswa.</p>
+        <div class="stats">
+          <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Total peminjaman</div></div>
+          <div class="stat s-menunggu"><div class="num" id="statMenunggu">0</div><div class="lbl">Menunggu</div></div>
+          <div class="stat s-disetujui"><div class="num" id="statDisetujui">0</div><div class="lbl">Disetujui</div></div>
+          <div class="stat s-ditolak"><div class="num" id="statDitolak">0</div><div class="lbl">Ditolak</div></div>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <div class="field">
+              <label for="filterBulan">Filter berdasarkan bulan</label>
+              <input type="month" id="filterBulan" class="is-empty" />
+            </div>
+            <button class="btn btn-ghost btn-sm" type="button" id="btnResetBulan">Semua bulan</button>
+          </div>
+          <div id="rekapWrap"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p id="footerNote">Prototipe simulasi alur dan antarmuka. Data tersimpan lokal di peramban, bukan server PHP/MySQL.</p>
+    </footer>
+
+    <script>
+    (function(){
+      "use strict";
+
+      /* ================= Penyimpanan lokal ================= */
+      var K_USERS = "aula_users_v1", K_BOOKINGS = "aula_bookings_v1",
+          K_SCHEDULES = "aula_schedules_v1", K_SESSION = "aula_session_v1", K_SEQ = "aula_seq_v1";
+
+      function lsGet(key, fallback){
+        try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+        catch(e){ return fallback; }
+      }
+      function lsSet(key, val){
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){}
+      }
+
+      var users = lsGet(K_USERS, null);
+      var bookings = lsGet(K_BOOKINGS, null);
+      var schedules = lsGet(K_SCHEDULES, null);
+      var seq = lsGet(K_SEQ, 100);
+
+      function nextId(prefix){ seq += 1; lsSet(K_SEQ, seq); return prefix + seq; }
+      function saveUsers(){ lsSet(K_USERS, users); }
+      function saveBookings(){ lsSet(K_BOOKINGS, bookings); }
+      function saveSchedules(){ lsSet(K_SCHEDULES, schedules); }
+
+      /* ================= Data awal (seed) ================= */
+      if (!users || !bookings || !schedules){
+        users = [
+          { id:"u-mhs-demo", nama:"Andi Pratama", nim:"240111045", prodi:"Ilmu Komputer",
+            wa:"081234567845", email:"mahasiswa@demo", password:"demo123", role:"mahasiswa" },
+          { id:"u-admin-demo", nama:"Admin Aula Graha", nim:"", prodi:"Bagian Sarana & Prasarana",
+            wa:"081234567800", email:"admin@demo", password:"demo123", role:"admin" }
+        ];
+        bookings = [
+          { id:"b-seed-1", userId:"u-mhs-demo", peminjam:"Andi Pratama", kegiatan:"Seminar Kewirausahaan Mahasiswa",
+            tanggal:"2026-11-28", mulai:"08:00", selesai:"12:00", peserta:150,
+            penanggungJawab:"Andi Pratama", wa:"081234567845",
+            keperluan:"Seminar kewirausahaan untuk mahasiswa dengan narasumber praktisi UMKM.",
+            status:"Menunggu", catatanAdmin:"", dibuat:"2026-11-24" },
+          { id:"b-seed-2", userId:"u-mhs-demo", peminjam:"Andi Pratama", kegiatan:"Pelatihan Kepemimpinan",
+            tanggal:"2026-11-30", mulai:"13:00", selesai:"16:00", peserta:80,
+            penanggungJawab:"Andi Pratama", wa:"081234567845",
+            keperluan:"Pelatihan dasar kepemimpinan bagi pengurus organisasi mahasiswa.",
+            status:"Disetujui", catatanAdmin:"", dibuat:"2026-11-23" },
+          { id:"b-seed-3", userId:"u-mhs-demo", peminjam:"Andi Pratama", kegiatan:"Lomba Debat Antar Prodi",
+            tanggal:"2026-11-27", mulai:"09:00", selesai:"12:00", peserta:120,
+            penanggungJawab:"Andi Pratama", wa:"081234567845",
+            keperluan:"Kompetisi debat antar program studi tingkat universitas.",
+            status:"Ditolak", catatanAdmin:"Tanggal sudah dipakai kegiatan fakultas", dibuat:"2026-11-22" }
+        ];
+        schedules = [
+          { id:"s-seed-1", kegiatan:"Wisuda Universitas Sapta Mandiri", tanggal:"2026-12-02",
+            mulai:"08:00", selesai:"17:00", dibuatOleh:"Admin Aula Graha" },
+          { id:"s-seed-2", kegiatan:"Rapat Senat Universitas", tanggal:"2026-12-05",
+            mulai:"09:00", selesai:"15:00", dibuatOleh:"Admin Aula Graha" }
+        ];
+        saveUsers(); saveBookings(); saveSchedules();
+      }
+
+      /* Migrasi data tersimpan lama: pengajuan contoh yang dulu terikat ke
+         akun contoh (u-contoh) dialihkan ke akun demo mahasiswa
+         (mahasiswa@demo / u-mhs-demo) agar muncul di "Riwayat Saya" akun
+         demo. Nama pemilik akun demo diselaraskan menjadi Andi Pratama. */
+      (function migrasiContohKeDemo(){
+        if (!users || !bookings) return;
+        var berubah = false, i, demo = null;
+        for (i = 0; i < users.length; i++) if (users[i].id === "u-mhs-demo") demo = users[i];
+        if (demo){
+          if (demo.nama !== "Andi Pratama"){ demo.nama = "Andi Pratama"; berubah = true; }
+          if (demo.nim === "240111001"){ demo.nim = "240111045"; berubah = true; }
+          if (demo.wa === "081234567801"){ demo.wa = "081234567845"; berubah = true; }
+        }
+        for (i = 0; i < bookings.length; i++){
+          if (bookings[i].userId === "u-contoh"){
+            bookings[i].userId = "u-mhs-demo";
+            berubah = true;
+          }
+        }
+        for (i = users.length - 1; i >= 0; i--){
+          if (users[i].id === "u-contoh"){ users.splice(i, 1); berubah = true; }
+        }
+        if (berubah){ saveUsers(); saveBookings(); }
+      })();
+
+      /* ================= Tanpa karakter strip =================
+         Tidak ada karakter "-" (U+002D) maupun "—" (U+2014) yang boleh
+         tampil di layar. Teks bebas yang tersimpan dibersihkan dari kedua
+         karakter itu (diganti spasi, mis. "UJI-07" menjadi "UJI 07");
+         rentang jam memakai strip pendek "–" (U+2013) dan tidak disentuh. */
+      function bersihStrip(s){
+        if (typeof s !== "string") return s;
+        return s.replace(/—/g, " ").replace(/-/g, " ").replace(/\s+/g, " ").trim();
+      }
+      (function migrasiBersihStrip(){
+        if (!users || !bookings || !schedules) return;
+        var berubah = false;
+        function saring(obj, fields){
+          fields.forEach(function(f){
+            if (typeof obj[f] === "string"){
+              var v = bersihStrip(obj[f]);
+              if (v !== obj[f]){ obj[f] = v; berubah = true; }
+            }
+          });
+        }
+        users.forEach(function(u){ saring(u, ["nama", "prodi", "nim", "wa"]); });
+        bookings.forEach(function(b){ saring(b, ["kegiatan", "keperluan", "catatanAdmin", "peminjam", "penanggungJawab", "wa"]); });
+        schedules.forEach(function(s){ saring(s, ["kegiatan", "dibuatOleh"]); });
+        if (berubah){ saveUsers(); saveBookings(); saveSchedules(); }
+      })();
+
+      /* Kelas is-empty menyembunyikan placeholder bawaan peramban pada
+         kolom jam dan filter bulan selama kolomnya masih kosong. */
+      function segarkanPlaceholderWaktu(){
+        var els = document.querySelectorAll('input[type="time"], input[type="month"]');
+        for (var i = 0; i < els.length; i++) els[i].classList.toggle("is-empty", !els[i].value);
+      }
+
+      /* ================= Utilitas ================= */
+      function $(id){ return document.getElementById(id); }
+      function esc(s){
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+          return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+        });
+      }
+      function showMsg(el, text, type){
+        el.textContent = text;
+        el.className = "msg show " + (type === "ok" ? "ok" : "err");
+      }
+      function hideMsg(el){ el.className = "msg"; el.textContent = ""; }
+
+      var HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+      var BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+      function pad(n){ return (n < 10 ? "0" : "") + n; }
+      function toDS(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+      function todayDS(){ return toDS(new Date()); }
+      function parseDS(ds){ var p = ds.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+      function fmtTanggal(ds){
+        var d = parseDS(ds);
+        return HARI[d.getDay()] + ", " + d.getDate() + " " + BULAN[d.getMonth()] + " " + d.getFullYear();
+      }
+      function fmtTanggalSingkat(ds){
+        var d = parseDS(ds);
+        return d.getDate() + " " + BULAN[d.getMonth()] + " " + d.getFullYear();
+      }
+      function fmtJam(t){ return String(t).replace(":", "."); }
+      function fmtRentang(b){ return fmtJam(b.mulai) + "–" + fmtJam(b.selesai); }
+      function badgeHTML(status){
+        var cls = status === "Disetujui" ? "badge-disetujui" : status === "Ditolak" ? "badge-ditolak" : "badge-menunggu";
+        return '<span class="badge ' + cls + '">' + esc(status) + "</span>";
+      }
+      function tumpangTindih(m1, s1, m2, s2){ return m1 < s2 && m2 < s1; }
+
+      /* Jadwal Terpakai pada tanggal+jam tertentu: jadwal admin + pengajuan Disetujui */
+      function cariBentrokTerpakai(tanggal, mulai, selesai, kecualikanId){
+        var i, s, b;
+        for (i = 0; i < schedules.length; i++){
+          s = schedules[i];
+          if (s.tanggal === tanggal && tumpangTindih(mulai, selesai, s.mulai, s.selesai)) return s;
+        }
+        for (i = 0; i < bookings.length; i++){
+          b = bookings[i];
+          if (b.id !== kecualikanId && b.tanggal === tanggal && b.status === "Disetujui" &&
+              tumpangTindih(mulai, selesai, b.mulai, b.selesai)) return b;
+        }
+        return null;
+      }
+      function statusTanggal(ds){
+        var i;
+        for (i = 0; i < schedules.length; i++) if (schedules[i].tanggal === ds) return "terpakai";
+        var menunggu = false;
+        for (i = 0; i < bookings.length; i++){
+          if (bookings[i].tanggal === ds){
+            if (bookings[i].status === "Disetujui") return "terpakai";
+            if (bookings[i].status === "Menunggu") menunggu = true;
+          }
+        }
+        return menunggu ? "menunggu" : "tersedia";
+      }
+
+      /* ================= Sesi & navigasi ================= */
+      var sessionUserId = lsGet(K_SESSION, null);
+      function currentUser(){
+        if (!sessionUserId) return null;
+        for (var i = 0; i < users.length; i++) if (users[i].id === sessionUserId) return users[i];
+        return null;
+      }
+
+      var NAVS = {
+        mahasiswa: [
+          { view:"kalender", label:"Kalender Jadwal" },
+          { view:"ajukan", label:"Ajukan Peminjaman" },
+          { view:"riwayat", label:"Riwayat Saya" }
+        ],
+        admin: [
+          { view:"kalender", label:"Kalender Jadwal" },
+          { view:"permohonan", label:"Permohonan" },
+          { view:"jadwal", label:"Kelola Jadwal" },
+          { view:"rekap", label:"Rekap Data" }
+        ]
+      };
+      var ADMIN_VIEWS = { permohonan:true, jadwal:true, rekap:true };
+      var currentView = "auth";
+      var detailId = null, detailBack = "riwayat";
+
+      function renderChrome(){
+        var u = currentUser();
+        $("userBox").hidden = !u;
+        $("mainNav").hidden = !u;
+        if (u){
+          $("userName").textContent = u.nama;
+          $("userRole").textContent = u.role === "admin" ? "Admin pengelola aula" : (u.prodi + " · NIM " + u.nim);
+          $("userRoleBadge").textContent = u.role === "admin" ? "ADMIN" : "MAHASISWA";
+          var html = "";
+          NAVS[u.role].forEach(function(n){
+            html += '<button type="button" data-nav="' + n.view + '"' +
+                    (currentView === n.view || (currentView === "detail" && detailBack === n.view) ? ' class="active"' : "") +
+                    ">" + n.label + "</button>";
+          });
+          $("mainNavInner").innerHTML = html;
+          var btns = $("mainNavInner").querySelectorAll("[data-nav]");
+          for (var i = 0; i < btns.length; i++){
+            btns[i].addEventListener("click", function(){ showView(this.getAttribute("data-nav")); });
+          }
+        }
+      }
+
+      var paksaHalamanLogin = false;
+      function showView(name){
+        var u = currentUser();
+        /* Keamanan akses: area admin hanya untuk admin.
+           Pengalihan ke halaman login TIDAK menghapus sesi: sesi dan
+           seluruh data lokal dibiarkan utuh, sehingga pengguna yang
+           sudah masuk tetap tercatat login dan dapat kembali ke halaman
+           miliknya tanpa masuk ulang. */
+        if (ADMIN_VIEWS[name] && (!u || u.role !== "admin")){
+          paksaHalamanLogin = true;
+          showView("auth");
+          showMsg($("authMsg"), "Area admin hanya dapat diakses setelah masuk sebagai admin. Silakan masuk dengan akun admin.", "err");
+          return;
+        }
+        if (name !== "auth" && !u){ name = "auth"; }
+        if (name === "auth" && u && !paksaHalamanLogin){ name = "kalender"; }
+        paksaHalamanLogin = false;
+        currentView = name;
+        var views = document.querySelectorAll(".view");
+        for (var i = 0; i < views.length; i++) views[i].classList.remove("active");
+        $("view-" + name).classList.add("active");
+        renderChrome();
+        if (name === "kalender") renderKalender();
+        if (name === "ajukan") siapkanFormAjukan();
+        if (name === "riwayat") renderRiwayat();
+        if (name === "permohonan") renderPermohonan();
+        if (name === "jadwal") renderJadwalAdmin();
+        if (name === "rekap") renderRekap();
+        window.scrollTo(0, 0);
+      }
+
+      function doLogout(){
+        sessionUserId = null;
+        lsSet(K_SESSION, null);
+        renderChrome();
+      }
+      $("btnLogout").addEventListener("click", function(){
+        doLogout();
+        showView("auth");
+        showMsg($("authMsg"), "Anda telah keluar. Sampai jumpa!", "ok");
+      });
+
+      /* ================= Autentikasi ================= */
+      function setAuthTab(which){
+        var login = which === "login";
+        $("tabLogin").classList.toggle("active", login);
+        $("tabRegister").classList.toggle("active", !login);
+        $("panelLogin").hidden = !login;
+        $("panelRegister").hidden = login;
+      }
+      $("tabLogin").addEventListener("click", function(){ setAuthTab("login"); hideMsg($("authMsg")); });
+      $("tabRegister").addEventListener("click", function(){ setAuthTab("register"); hideMsg($("authMsg")); });
+
+      /* Panel akun demo tersembunyi: muncul hanya bila teks footer di
+         bawah halaman diketuk/diklik 5 kali. Ketukan yang berjeda lebih
+         dari 2,5 detik dianggap mulai dari awal. Setelah muncul, panel
+         dapat ditutup lewat tombol tutup atau 5 ketukan lagi. */
+      var ketukFooter = 0, timerKetuk = null;
+      $("footerNote").addEventListener("click", function(){
+        ketukFooter++;
+        if (timerKetuk) clearTimeout(timerKetuk);
+        timerKetuk = setTimeout(function(){ ketukFooter = 0; }, 2500);
+        if (ketukFooter >= 5){
+          ketukFooter = 0;
+          $("demoPanel").classList.toggle("show");
+        }
+      });
+      $("btnTutupDemo").addEventListener("click", function(){
+        $("demoPanel").classList.remove("show");
+      });
+      function isiLogin(email, pass){
+        $("loginId").value = email; $("loginPass").value = pass;
+        $("loginPass").focus();
+      }
+      $("btnDemoMhs").addEventListener("click", function(){ isiLogin("mahasiswa@demo", "demo123"); });
+      $("btnDemoAdmin").addEventListener("click", function(){ isiLogin("admin@demo", "demo123"); });
+
+      $("formLogin").addEventListener("submit", function(e){
+        e.preventDefault();
+        var idf = $("loginId").value.trim(), pass = $("loginPass").value;
+        var msg = $("authMsg");
+        if (!idf || !pass){ showMsg(msg, "Email/NIM dan kata sandi wajib diisi.", "err"); return; }
+        var user = null, i;
+        for (i = 0; i < users.length; i++){
+          if (users[i].email.toLowerCase() === idf.toLowerCase() || users[i].nim === idf){ user = users[i]; break; }
+        }
+        if (!user){ showMsg(msg, "Akun tidak ditemukan. Periksa kembali email/NIM Anda, atau daftar akun baru.", "err"); return; }
+        if (user.password !== pass){ showMsg(msg, "Kata sandi salah. Silakan coba lagi dengan kata sandi yang benar.", "err"); return; }
+        sessionUserId = user.id;
+        lsSet(K_SESSION, sessionUserId);
+        hideMsg(msg);
+        $("loginPass").value = "";
+        showView("kalender");
+      });
+
+      $("formRegister").addEventListener("submit", function(e){
+        e.preventDefault();
+        var msg = $("authMsg");
+        var nama = bersihStrip($("regNama").value), nim = $("regNim").value.trim(),
+            prodi = bersihStrip($("regProdi").value), wa = bersihStrip($("regWa").value),
+            email = $("regEmail").value.trim(), pass = $("regPass").value;
+        if (!nama || !nim || !prodi || !wa || !email || !pass){
+          showMsg(msg, "Semua kolom registrasi wajib diisi.", "err"); return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+          showMsg(msg, "Format email tidak valid. Gunakan alamat email yang benar, mis. nama@email.com.", "err"); return;
+        }
+        if (pass.length < 8){
+          showMsg(msg, "Kata sandi terlalu pendek. Gunakan minimal 8 karakter.", "err"); return;
+        }
+        var i;
+        for (i = 0; i < users.length; i++){
+          if (users[i].email.toLowerCase() === email.toLowerCase()){
+            showMsg(msg, "Email sudah terdaftar. Gunakan email lain atau masuk dengan akun yang sudah ada.", "err"); return;
+          }
+          if (users[i].nim === nim){
+            showMsg(msg, "NIM sudah terdaftar. Gunakan NIM yang benar atau masuk dengan akun yang sudah ada.", "err"); return;
+          }
+        }
+        users.push({ id: nextId("u-"), nama: nama, nim: nim, prodi: prodi, wa: wa,
+                     email: email, password: pass, role: "mahasiswa" });
+        saveUsers();
+        this.reset();
+        setAuthTab("login");
+        $("loginId").value = email;
+        showMsg(msg, "Registrasi berhasil! Akun Anda sudah tercatat. Silakan masuk dengan email dan kata sandi yang baru dibuat.", "ok");
+      });
+
+      /* ================= Kalender ================= */
+      var calCursor = new Date(); calCursor.setDate(1);
+      var calSelected = todayDS();
+
+      (function buildDow(){
+        var names = ["Sen","Sel","Rab","Kam","Jum","Sab","Min"], html = "";
+        names.forEach(function(n){ html += '<div class="cal-dow">' + n + "</div>"; });
+        $("calDow").innerHTML = html;
+      })();
+
+      $("calPrev").addEventListener("click", function(){
+        calCursor.setMonth(calCursor.getMonth() - 1); renderKalender();
+      });
+      $("calNext").addEventListener("click", function(){
+        calCursor.setMonth(calCursor.getMonth() + 1); renderKalender();
+      });
+
+      function renderKalender(){
+        var y = calCursor.getFullYear(), m = calCursor.getMonth();
+        $("calMonthName").textContent = BULAN[m] + " " + y;
+        var firstDow = (new Date(y, m, 1).getDay() + 6) % 7; /* Senin = 0 */
+        var daysInMonth = new Date(y, m + 1, 0).getDate();
+        var tds = todayDS(), html = "", i, d, ds, st, lbl;
+        for (i = 0; i < firstDow; i++) html += '<div class="cal-day empty"></div>';
+        for (d = 1; d <= daysInMonth; d++){
+          ds = y + "-" + pad(m + 1) + "-" + pad(d);
+          st = statusTanggal(ds);
+          lbl = st === "terpakai" ? "Terpakai" : st === "menunggu" ? "Menunggu" : "Tersedia";
+          html += '<button type="button" class="cal-day is-' + st +
+                  (ds < tds ? " past" : "") + (ds === tds ? " today" : "") +
+                  (ds === calSelected ? " selected" : "") + '" data-date="' + ds + '">' +
+                  '<span class="dnum">' + d + "</span>" +
+                  '<span class="dstat"><span class="dot dot-' + st + '"></span><span class="lbl">' + lbl + "</span></span>" +
+                  "</button>";
+        }
+        $("calGrid").innerHTML = html;
+        var cells = $("calGrid").querySelectorAll("[data-date]");
+        for (i = 0; i < cells.length; i++){
+          cells[i].addEventListener("click", function(){
+            calSelected = this.getAttribute("data-date"); renderKalender();
+          });
+        }
+        renderDayList();
+      }
+
+      function renderDayList(){
+        var ds = calSelected;
+        $("dayTitle").textContent = "Jadwal: " + fmtTanggal(ds);
+        var items = [], i;
+        for (i = 0; i < schedules.length; i++)
+          if (schedules[i].tanggal === ds) items.push({ tipe:"jadwal", data: schedules[i] });
+        for (i = 0; i < bookings.length; i++)
+          if (bookings[i].tanggal === ds && bookings[i].status !== "Ditolak") items.push({ tipe:"pengajuan", data: bookings[i] });
+        items.sort(function(a, b){ return a.data.mulai < b.data.mulai ? -1 : 1; });
+        if (!items.length){
+          $("dayList").innerHTML = '<p class="empty-note">Tidak ada jadwal pada tanggal ini. Aula tersedia sepanjang hari.</p>';
+        } else {
+          var html = "";
+          items.forEach(function(it){
+            var b = it.data;
+            if (it.tipe === "jadwal"){
+              html += '<div class="item"><div class="grow"><h4>' + esc(b.kegiatan) + "</h4>" +
+                      '<p class="meta">Pukul <b>' + fmtRentang(b) + " WIB</b> · Jadwal resmi fakultas/universitas</p></div>" +
+                      '<div class="side"><span class="badge badge-terpakai">Terpakai</span></div></div>';
+            } else {
+              html += '<div class="item"><div class="grow"><h4>' + esc(b.kegiatan) + "</h4>" +
+                      '<p class="meta">Pukul <b>' + fmtRentang(b) + " WIB</b> · Peminjam: " + esc(b.peminjam) + "</p></div>" +
+                      '<div class="side">' + badgeHTML(b.status) + "</div></div>";
+            }
+          });
+          $("dayList").innerHTML = html;
+        }
+        var u = currentUser();
+        if (u && u.role === "mahasiswa"){
+          $("dayAction").innerHTML = '<button class="btn btn-primary" type="button" id="btnAjukanTanggal">Ajukan peminjaman untuk tanggal ini</button>';
+          $("btnAjukanTanggal").addEventListener("click", function(){
+            showView("ajukan");
+            $("ajTanggal").value = ds;
+          });
+        } else {
+          $("dayAction").innerHTML = "";
+        }
+      }
+
+      /* ================= Formulir pengajuan ================= */
+      function siapkanFormAjukan(){
+        var u = currentUser();
+        if (!u) return;
+        if (!$("ajPj").value) $("ajPj").value = u.nama;
+        if (!$("ajWa").value) $("ajWa").value = u.wa;
+        $("ajTanggal").min = todayDS();
+      }
+
+      $("formAjukan").addEventListener("submit", function(e){
+        e.preventDefault();
+        var u = currentUser(), msg = $("ajukanMsg");
+        var kegiatan = bersihStrip($("ajKegiatan").value), tanggal = $("ajTanggal").value,
+            mulai = $("ajMulai").value, selesai = $("ajSelesai").value,
+            peserta = parseInt($("ajPeserta").value, 10),
+            pj = bersihStrip($("ajPj").value), wa = bersihStrip($("ajWa").value),
+            keperluan = bersihStrip($("ajKeperluan").value);
+        if (!kegiatan || !tanggal || !mulai || !selesai || !peserta || !pj || !wa || !keperluan){
+          showMsg(msg, "Semua kolom formulir pengajuan wajib diisi.", "err"); return;
+        }
+        if (isNaN(peserta) || peserta < 1){
+          showMsg(msg, "Jumlah peserta harus berupa angka minimal 1 orang.", "err"); return;
+        }
+        if (tanggal < todayDS()){
+          showMsg(msg, "Tanggal peminjaman tidak boleh sebelum hari ini (" + fmtTanggalSingkat(todayDS()) + "). Pilih tanggal lain.", "err"); return;
+        }
+        if (selesai <= mulai){
+          showMsg(msg, "Jam selesai harus lebih besar dari jam mulai.", "err"); return;
+        }
+        var bentrok = cariBentrokTerpakai(tanggal, mulai, selesai, null);
+        if (bentrok){
+          showMsg(msg, "Pengajuan ditolak: tanggal dan jam tersebut bentrok dengan jadwal terpakai \"" + bentrok.kegiatan +
+                       "\" (" + fmtTanggalSingkat(tanggal) + ", pukul " + fmtRentang(bentrok) + " WIB). Silakan pilih tanggal atau jam lain.", "err");
+          return;
+        }
+        bookings.unshift({
+          id: nextId("b-"), userId: u.id, peminjam: u.nama, kegiatan: kegiatan, tanggal: tanggal,
+          mulai: mulai, selesai: selesai, peserta: peserta, penanggungJawab: pj, wa: wa,
+          keperluan: keperluan, status: "Menunggu", catatanAdmin: "", dibuat: todayDS()
+        });
+        saveBookings();
+        this.reset();
+        segarkanPlaceholderWaktu();
+        siapkanFormAjukan();
+        showMsg(msg, "Pengajuan berhasil dikirim dengan status \"Menunggu\". Admin akan meninjau pengajuan Anda. Pantau hasilnya di menu Riwayat Saya.", "ok");
+      });
+
+      /* ================= Daftar pengajuan (kartu) ================= */
+      function kartuPengajuan(b, tampilPeminjam){
+        return '<div class="item"><div class="grow"><h4>' + esc(b.kegiatan) + "</h4>" +
+          '<p class="meta">' + fmtTanggal(b.tanggal) + " · Pukul <b>" + fmtRentang(b) + " WIB</b> · " + esc(String(b.peserta)) + " peserta</p>" +
+          (tampilPeminjam ? '<p class="meta">Peminjam: <b>' + esc(b.peminjam) + "</b> · Penanggung jawab: " + esc(b.penanggungJawab) + "</p>" : "") +
+          (b.status === "Ditolak" && b.catatanAdmin ? '<div class="catatan-box"><b>Catatan admin:</b> ' + esc(b.catatanAdmin) + "</div>" : "") +
+          '</div><div class="side">' + badgeHTML(b.status) +
+          '<button class="btn btn-outline btn-sm" type="button" data-detail="' + b.id + '">Lihat Detail</button></div></div>';
+      }
+      function ikatTombolDetail(container){
+        var btns = container.querySelectorAll("[data-detail]");
+        for (var i = 0; i < btns.length; i++){
+          btns[i].addEventListener("click", function(){ bukaDetail(this.getAttribute("data-detail")); });
+        }
+      }
+      function urutBooking(list){
+        return list.slice().sort(function(a, b){
+          if (a.tanggal !== b.tanggal) return a.tanggal < b.tanggal ? 1 : -1;
+          return a.mulai < b.mulai ? 1 : -1;
+        });
+      }
+
+      function renderRiwayat(){
+        var u = currentUser();
+        var mine = urutBooking(bookings.filter(function(b){ return b.userId === u.id; }));
+        var box = $("riwayatList");
+        if (!mine.length){
+          box.innerHTML = '<div class="card"><p class="empty-note">Anda belum pernah mengajukan peminjaman. Gunakan menu <b>Ajukan Peminjaman</b> untuk membuat pengajuan pertama.</p></div>';
+          return;
+        }
+        box.innerHTML = mine.map(function(b){ return kartuPengajuan(b, false); }).join("");
+        ikatTombolDetail(box);
+      }
+
+      /* ================= Detail pengajuan ================= */
+      function bukaDetail(id){
+        var u = currentUser();
+        detailId = id;
+        detailBack = u && u.role === "admin" ? "permohonan" : "riwayat";
+        showView("detail");
+        renderDetail();
+      }
+      $("btnBackDetail").addEventListener("click", function(){ showView(detailBack); });
+
+      function cariBooking(id){
+        for (var i = 0; i < bookings.length; i++) if (bookings[i].id === id) return bookings[i];
+        return null;
+      }
+
+      function renderDetail(){
+        var b = cariBooking(detailId), u = currentUser();
+        if (!b){ showView(detailBack); return; }
+        hideMsg($("detailMsg"));
+        $("detailSub").textContent = "Diajukan pada " + fmtTanggalSingkat(b.dibuat) + " oleh " + b.peminjam;
+        $("detailKegiatan").textContent = b.kegiatan;
+        var bd = $("detailBadge");
+        bd.textContent = b.status;
+        bd.className = "badge " + (b.status === "Disetujui" ? "badge-disetujui" : b.status === "Ditolak" ? "badge-ditolak" : "badge-menunggu");
+        var rows = [
+          ["Nama kegiatan", b.kegiatan],
+          ["Tanggal peminjaman", fmtTanggal(b.tanggal)],
+          ["Jam", fmtJam(b.mulai) + " – " + fmtJam(b.selesai) + " WIB"],
+          ["Jumlah peserta", b.peserta + " orang"],
+          ["Peminjam", b.peminjam],
+          ["Penanggung jawab", b.penanggungJawab],
+          ["Nomor WhatsApp", b.wa],
+          ["Keperluan", b.keperluan],
+          ["Status", b.status]
+        ];
+        $("detailBody").innerHTML = rows.map(function(r){
+          return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>";
+        }).join("");
+        $("detailCatatan").innerHTML = b.catatanAdmin
+          ? '<div class="catatan-box"><b>Catatan admin:</b> ' + esc(b.catatanAdmin) + "</div>" : "";
+        var isAdmin = u && u.role === "admin";
+        $("adminActionCard").hidden = !isAdmin;
+        if (isAdmin) $("adminCatatan").value = b.catatanAdmin || "";
+      }
+
+      function aksiAdmin(setujui){
+        var b = cariBooking(detailId);
+        var catatan = bersihStrip($("adminCatatan").value);
+        if (!setujui && !catatan){
+          showMsg($("detailMsg"), "Permohonan tidak dapat ditolak tanpa catatan. Tulis alasan penolakan terlebih dahulu.", "err");
+          return;
+        }
+        b.status = setujui ? "Disetujui" : "Ditolak";
+        b.catatanAdmin = catatan;
+        saveBookings();
+        renderDetail();
+        showMsg($("detailMsg"), setujui
+          ? "Permohonan \"" + b.kegiatan + "\" telah disetujui. Status ini langsung terlihat oleh mahasiswa di riwayatnya."
+          : "Permohonan \"" + b.kegiatan + "\" telah ditolak beserta catatan untuk peminjam.", "ok");
+      }
+      $("btnApprove").addEventListener("click", function(){ aksiAdmin(true); });
+      $("btnReject").addEventListener("click", function(){ aksiAdmin(false); });
+
+      /* ================= Admin: permohonan ================= */
+      $("filterStatus").addEventListener("change", renderPermohonan);
+      function renderPermohonan(){
+        var f = $("filterStatus").value;
+        var list = urutBooking(bookings.filter(function(b){ return !f || b.status === f; }));
+        var box = $("permohonanList");
+        if (!list.length){
+          box.innerHTML = '<div class="card"><p class="empty-note">Tidak ada permohonan' + (f ? " berstatus " + f : "") + " saat ini.</p></div>";
+          return;
+        }
+        box.innerHTML = list.map(function(b){ return kartuPengajuan(b, true); }).join("");
+        ikatTombolDetail(box);
+      }
+
+      /* ================= Admin: kelola jadwal ================= */
+      $("jdBlokir").addEventListener("change", function(){
+        var on = this.checked;
+        $("jdMulai").disabled = on; $("jdSelesai").disabled = on;
+        if (on){ $("jdMulai").value = "00:00"; $("jdSelesai").value = "23:59"; }
+        segarkanPlaceholderWaktu();
+      });
+
+      $("formJadwal").addEventListener("submit", function(e){
+        e.preventDefault();
+        var u = currentUser(), msg = $("jadwalMsg");
+        var kegiatan = bersihStrip($("jdKegiatan").value), tanggal = $("jdTanggal").value,
+            blokir = $("jdBlokir").checked,
+            mulai = blokir ? "00:00" : $("jdMulai").value,
+            selesai = blokir ? "23:59" : $("jdSelesai").value;
+        if (!kegiatan || !tanggal || !mulai || !selesai){
+          showMsg(msg, "Nama kegiatan, tanggal, jam mulai, dan jam selesai wajib diisi.", "err"); return;
+        }
+        if (selesai <= mulai){
+          showMsg(msg, "Jam selesai harus lebih besar dari jam mulai.", "err"); return;
+        }
+        var bentrok = cariBentrokTerpakai(tanggal, mulai, selesai, null);
+        if (bentrok){
+          showMsg(msg, "Jadwal ditolak: bentrok dengan jadwal terpakai \"" + bentrok.kegiatan + "\" (" +
+                       fmtTanggalSingkat(tanggal) + ", pukul " + fmtRentang(bentrok) + " WIB). Pilih tanggal atau jam lain.", "err");
+          return;
+        }
+        schedules.push({ id: nextId("s-"), kegiatan: kegiatan, tanggal: tanggal, mulai: mulai,
+                         selesai: selesai, dibuatOleh: u.nama });
+        saveSchedules();
+        this.reset();
+        segarkanPlaceholderWaktu();
+        $("jdBlokir").checked = false;
+        $("jdMulai").disabled = false; $("jdSelesai").disabled = false;
+        renderJadwalAdmin();
+        showMsg(msg, "Jadwal \"" + kegiatan + "\" berhasil ditambahkan dan berstatus Terpakai.", "ok");
+      });
+
+      var hapusArmed = null;
+      function renderJadwalAdmin(){
+        var list = schedules.slice().sort(function(a, b){
+          if (a.tanggal !== b.tanggal) return a.tanggal < b.tanggal ? -1 : 1;
+          return a.mulai < b.mulai ? -1 : 1;
+        });
+        var box = $("jadwalList");
+        if (!list.length){
+          box.innerHTML = '<p class="empty-note">Belum ada jadwal yang dikelola admin.</p>';
+          return;
+        }
+        box.innerHTML = list.map(function(s){
+          return '<div class="item"><div class="grow"><h4>' + esc(s.kegiatan) + "</h4>" +
+            '<p class="meta">' + fmtTanggal(s.tanggal) + " · Pukul <b>" + fmtRentang(s) + " WIB</b></p></div>" +
+            '<div class="side"><span class="badge badge-terpakai">Terpakai</span>' +
+            '<button class="btn ' + (hapusArmed === s.id ? "btn-danger" : "btn-ghost") + ' btn-sm" type="button" data-hapus="' + s.id + '">' +
+            (hapusArmed === s.id ? "Klik lagi untuk menghapus" : "Hapus") + "</button></div></div>";
+        }).join("");
+        var btns = box.querySelectorAll("[data-hapus]");
+        for (var i = 0; i < btns.length; i++){
+          btns[i].addEventListener("click", function(){
+            var id = this.getAttribute("data-hapus");
+            if (hapusArmed !== id){ hapusArmed = id; renderJadwalAdmin(); return; }
+            hapusArmed = null;
+            schedules = schedules.filter(function(s){ return s.id !== id; });
+            saveSchedules();
+            renderJadwalAdmin();
+            showMsg($("jadwalMsg"), "Jadwal berhasil dihapus.", "ok");
+          });
+        }
+      }
+
+      /* ================= Admin: rekap ================= */
+      $("filterBulan").addEventListener("change", renderRekap);
+      $("btnResetBulan").addEventListener("click", function(){
+        $("filterBulan").value = ""; segarkanPlaceholderWaktu(); renderRekap();
+      });
+      function renderRekap(){
+        var f = $("filterBulan").value;
+        var list = urutBooking(bookings.filter(function(b){ return !f || b.tanggal.slice(0, 7) === f; }))
+          .slice().sort(function(a, b){
+            if (a.tanggal !== b.tanggal) return a.tanggal < b.tanggal ? -1 : 1;
+            return a.mulai < b.mulai ? -1 : 1;
+          });
+        var nM = 0, nS = 0, nT = 0;
+        list.forEach(function(b){
+          if (b.status === "Menunggu") nM++; else if (b.status === "Disetujui") nS++; else nT++;
+        });
+        $("statTotal").textContent = list.length;
+        $("statMenunggu").textContent = nM;
+        $("statDisetujui").textContent = nS;
+        $("statDitolak").textContent = nT;
+        var wrap = $("rekapWrap");
+        if (!list.length){
+          wrap.innerHTML = '<p class="empty-note">Tidak ada data peminjaman pada filter ini.</p>';
+          return;
+        }
+        var html = '<table class="rekap"><thead><tr><th>Kegiatan</th><th>Tanggal</th><th>Jam</th><th>Peminjam</th><th>Status</th></tr></thead><tbody>';
+        list.forEach(function(b){
+          html += "<tr>" +
+            '<td data-label="Kegiatan"><b>' + esc(b.kegiatan) + "</b></td>" +
+            '<td data-label="Tanggal">' + fmtTanggalSingkat(b.tanggal) + "</td>" +
+            '<td data-label="Jam">' + fmtRentang(b) + " WIB</td>" +
+            '<td data-label="Peminjam">' + esc(b.peminjam) + "</td>" +
+            '<td data-label="Status">' + badgeHTML(b.status) + "</td></tr>";
+        });
+        html += "</tbody></table>";
+        wrap.innerHTML = html;
+      }
+
+      /* ================= Mulai ================= */
+      (function ikatPlaceholderWaktu(){
+        var els = document.querySelectorAll('input[type="time"], input[type="month"]');
+        for (var i = 0; i < els.length; i++){
+          els[i].addEventListener("input", segarkanPlaceholderWaktu);
+          els[i].addEventListener("change", segarkanPlaceholderWaktu);
+        }
+        segarkanPlaceholderWaktu();
+      })();
+      if (currentUser()){ showView("kalender"); }
+      else { showView("auth"); }
+    })();
+    </script>
+  </body>
+</html>
