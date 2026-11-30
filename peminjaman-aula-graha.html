@@ -318,11 +318,11 @@
               </div>
               <div class="grid2">
                 <div class="field">
-                  <label for="regNim">NIM</label>
+                  <label for="regNim">NIM <span class="hint">(opsional)</span></label>
                   <input type="text" id="regNim" inputmode="numeric" placeholder="mis. 240111175" />
                 </div>
                 <div class="field">
-                  <label for="regProdi">Program studi</label>
+                  <label for="regProdi">Program studi <span class="hint">(opsional)</span></label>
                   <input type="text" id="regProdi" placeholder="mis. Ilmu Komputer" />
                 </div>
               </div>
@@ -409,8 +409,8 @@
               <input type="text" id="ajPj" placeholder="Nama penanggung jawab kegiatan" />
             </div>
             <div class="field">
-              <label for="ajKeperluan">Keperluan</label>
-              <textarea id="ajKeperluan" placeholder="Jelaskan keperluan peminjaman aula secara singkat"></textarea>
+              <label for="ajKeperluan">Keperluan <span class="hint">(opsional)</span></label>
+              <textarea id="ajKeperluan" placeholder="Jelaskan keperluan peminjaman aula secara singkat (boleh dikosongkan)"></textarea>
             </div>
             <button class="btn btn-primary" type="submit">Kirim Pengajuan</button>
           </form>
@@ -747,7 +747,7 @@
         $("mainNav").hidden = !u;
         if (u){
           $("userName").textContent = u.nama;
-          $("userRole").textContent = u.role === "admin" ? "Admin pengelola aula" : (u.prodi + " · NIM " + u.nim);
+          $("userRole").textContent = u.role === "admin" ? "Admin pengelola aula" : ([u.prodi, u.nim ? "NIM " + u.nim : ""].filter(Boolean).join(" · ") || "Mahasiswa");
           $("userRoleBadge").textContent = u.role === "admin" ? "ADMIN" : "MAHASISWA";
           var html = "";
           NAVS[u.role].forEach(function(n){
@@ -864,8 +864,8 @@
         var nama = bersihStrip($("regNama").value), nim = $("regNim").value.trim(),
             prodi = bersihStrip($("regProdi").value), wa = bersihStrip($("regWa").value),
             email = $("regEmail").value.trim(), pass = $("regPass").value;
-        if (!nama || !nim || !prodi || !wa || !email || !pass){
-          showMsg(msg, "Semua kolom registrasi wajib diisi.", "err"); return;
+        if (!nama || !wa || !email || !pass){
+          showMsg(msg, "Nama lengkap, nomor WhatsApp, email, dan kata sandi wajib diisi. NIM dan program studi bersifat opsional.", "err"); return;
         }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
           showMsg(msg, "Format email tidak valid. Gunakan alamat email yang benar, mis. nama@email.com.", "err"); return;
@@ -878,7 +878,7 @@
           if (users[i].email.toLowerCase() === email.toLowerCase()){
             showMsg(msg, "Email sudah terdaftar. Gunakan email lain atau masuk dengan akun yang sudah ada.", "err"); return;
           }
-          if (users[i].nim === nim){
+          if (nim && users[i].nim === nim){
             showMsg(msg, "NIM sudah terdaftar. Gunakan NIM yang benar atau masuk dengan akun yang sudah ada.", "err"); return;
           }
         }
@@ -992,8 +992,8 @@
             peserta = parseInt($("ajPeserta").value, 10),
             pj = bersihStrip($("ajPj").value), wa = bersihStrip($("ajWa").value),
             keperluan = bersihStrip($("ajKeperluan").value);
-        if (!kegiatan || !tanggal || !mulai || !selesai || !peserta || !pj || !wa || !keperluan){
-          showMsg(msg, "Semua kolom formulir pengajuan wajib diisi.", "err"); return;
+        if (!kegiatan || !tanggal || !mulai || !selesai || !peserta || !pj || !wa){
+          showMsg(msg, "Nama kegiatan, tanggal, jam, jumlah peserta, penanggung jawab, dan nomor WhatsApp wajib diisi. Keperluan bersifat opsional.", "err"); return;
         }
         if (isNaN(peserta) || peserta < 1){
           showMsg(msg, "Jumlah peserta harus berupa angka minimal 1 orang.", "err"); return;
@@ -1088,7 +1088,7 @@
           ["Peminjam", b.peminjam],
           ["Penanggung jawab", b.penanggungJawab],
           ["Nomor WhatsApp", b.wa],
-          ["Keperluan", b.keperluan],
+          ["Keperluan", b.keperluan || "Tidak diisi"],
           ["Status", b.status]
         ];
         $("detailBody").innerHTML = rows.map(function(r){
